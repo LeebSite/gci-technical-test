@@ -22,8 +22,14 @@ Masuk ke folder `laravel`, lalu jalankan langkah berikut:
 ```bash
 cd laravel
 composer install
-cp .env.example .env
+copy .env.example .env
 php artisan key:generate
+```
+
+Pastikan MySQL sudah jalan, lalu buat database-nya:
+
+```bash
+mysql -u root -e "CREATE DATABASE IF NOT EXISTS gci_technical_test;"
 ```
 
 Sesuaikan konfigurasi database di file `.env` (default memakai MySQL dengan database `gci_technical_test`), lalu jalankan migration, seeder (opsional), dan server lokal:
@@ -36,21 +42,24 @@ php artisan serve
 
 ## Daftar Endpoint
 
+Semua endpoint di bawah ini memakai `Accept: application/json`. Endpoint postingan, logout, dan `/me` wajib memakai header `Authorization: Bearer <token>`.
+
 - `POST /api/register` — Daftar user baru
 - `POST /api/login` — Login untuk mendapatkan Bearer token
 - `POST /api/logout` — Logout (wajib Bearer token)
 - `GET /api/me` — Ambil profil user yang sedang login (wajib Bearer token)
-- `GET /api/posts` — Ambil daftar postingan dengan pagination server-side (`page`, `per_page` 5 atau 10)
-- `GET /api/posts/{id}` — Ambil detail satu postingan
-- `POST /api/posts` — Buat postingan baru
-- `PUT /api/posts/{id}` — Edit postingan milik sendiri
-- `DELETE /api/posts/{id}` — Hapus postingan milik sendiri
+- `GET /api/posts` — Ambil daftar postingan dengan pagination server-side (`page`, `per_page` 5 atau 10, wajib Bearer token)
+- `GET /api/posts/{id}` — Ambil detail satu postingan (wajib Bearer token)
+- `POST /api/posts` — Buat postingan baru (wajib Bearer token)
+- `PUT /api/posts/{id}` — Edit postingan milik sendiri (wajib Bearer token)
+- `DELETE /api/posts/{id}` — Hapus postingan milik sendiri (wajib Bearer token)
 
 ## Menjalankan Test
 
-Pengujian berjalan di database terisolasi (`gci_technical_test_testing` di `phpunit.xml`):
+Buat dulu database testing-nya, lalu jalankan test. Pengujian berjalan di database terisolasi (`gci_technical_test_testing` di `phpunit.xml`):
 
 ```bash
+mysql -u root -e "CREATE DATABASE IF NOT EXISTS gci_technical_test_testing;"
 cd laravel
 php artisan test
 ```
