@@ -1,8 +1,8 @@
 # GarudaPost
 
-Aplikasi manajemen postingan untuk technical test posisi Programmer di PT Garuda Cyber Indonesia. Saat ini pengerjaan masih di Fase 1 yang fokus pada fondasi backend dan autentikasi.
+Aplikasi manajemen postingan untuk technical test posisi Programmer di PT Garuda Cyber Indonesia. Pengerjaan saat ini sudah mencakup Fase 1 (autentikasi) dan Fase 2 (CRUD postingan, policy, serta pagination server-side).
 
-## Teknologi (Fase 1)
+## Teknologi
 
 - Laravel 12
 - MySQL
@@ -10,10 +10,10 @@ Aplikasi manajemen postingan untuk technical test posisi Programmer di PT Garuda
 
 ## Yang Sudah Dibuat
 
-- Registrasi akun (`POST /api/register`)
-- Login dan pembuatan token akses (`POST /api/login`)
-- Logout dengan mencabut token yang sedang dipakai (`POST /api/logout`)
-- Cek profil user yang sedang login (`GET /api/me`)
+- Autentikasi API: registrasi, login, logout, dan cek profil user (`/api/me`).
+- Manajemen postingan: lihat daftar postingan, lihat detail, buat postingan, edit, dan hapus postingan.
+- Pembatasan akses di backend menggunakan `PostPolicy` sehingga user hanya bisa mengubah atau menghapus postingan miliknya sendiri.
+- Pagination server-side pada daftar postingan dengan pilihan `per_page` 5 atau 10.
 
 ## Cara Menjalankan Backend
 
@@ -26,19 +26,25 @@ cp .env.example .env
 php artisan key:generate
 ```
 
-Sesuaikan konfigurasi database di file `.env` (default memakai MySQL dengan database `gci_technical_test`), lalu jalankan migration dan server lokal:
+Sesuaikan konfigurasi database di file `.env` (default memakai MySQL dengan database `gci_technical_test`), lalu jalankan migration, seeder (opsional), dan server lokal:
 
 ```bash
 php artisan migrate
+php artisan db:seed --class=PostSeeder
 php artisan serve
 ```
 
-## Endpoint Auth
+## Daftar Endpoint
 
 - `POST /api/register` — Daftar user baru
 - `POST /api/login` — Login untuk mendapatkan Bearer token
-- `POST /api/logout` — Logout (wajib header `Authorization: Bearer <token>`)
-- `GET /api/me` — Ambil data user yang sedang login (wajib header `Authorization: Bearer <token>`)
+- `POST /api/logout` — Logout (wajib Bearer token)
+- `GET /api/me` — Ambil profil user yang sedang login (wajib Bearer token)
+- `GET /api/posts` — Ambil daftar postingan dengan pagination server-side (`page`, `per_page` 5 atau 10)
+- `GET /api/posts/{id}` — Ambil detail satu postingan
+- `POST /api/posts` — Buat postingan baru
+- `PUT /api/posts/{id}` — Edit postingan milik sendiri
+- `DELETE /api/posts/{id}` — Hapus postingan milik sendiri
 
 ## Menjalankan Test
 
@@ -46,5 +52,12 @@ Pengujian berjalan di database terisolasi (`gci_technical_test_testing` di `phpu
 
 ```bash
 cd laravel
-php artisan test --filter=AuthTest
+php artisan test
 ```
+
+## Keputusan Teknis
+
+- **Laravel Sanctum (Bearer Token)**: Dipilih karena ringan, resmi dari Laravel, dan cocok untuk API yang terpisah dari frontend tanpa ketergantungan cookie domain atau CSRF, sekaligus tetap bisa mencabut token per sesi di database.
+- **Logout hanya mencabut token aktif**: Memanggil `currentAccessToken()->delete()` agar sesi login di perangkat lain milik user yang sama tetap berjalan.
+- **Pagination server-side**: Query hanya mengambil data sesuai halaman dan ukuran halaman (`5` atau `10`) di database supaya beban memori dan ukuran respons tetap ringan saat data bertambah.
+- **Authorization di backend**: Pemeriksaan kepemilikan dijalankan melalui `PostPolicy` di server karena permintaan HTTP dari client bisa dimanipulasi, sehingga menyembunyikan tombol di frontend saja tidak cukup.
