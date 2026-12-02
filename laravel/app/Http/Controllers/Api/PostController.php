@@ -19,6 +19,8 @@ class PostController extends Controller
      */
     public function index(IndexPostRequest $request): AnonymousResourceCollection
     {
+        Gate::authorize('viewAny', Post::class);
+        
         $posts = Post::with('user')
             ->latest()
             ->paginate($request->perPage());
