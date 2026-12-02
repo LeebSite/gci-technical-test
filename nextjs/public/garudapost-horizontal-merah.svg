@@ -5,5 +5,5 @@
     <path d="M81 47L59 65.5" stroke="#E31E24" stroke-width="7" stroke-linecap="round"/>
     <rect x="49" y="103" width="30" height="7.5" rx="1.5" fill="#E31E24"/>
   </g>
-  <text x="148" y="88" fill="#0F2A44" font-family="'Plus Jakarta Sans', 'DM Sans', system-ui, -apple-system, sans-serif" font-size="56" font-weight="700" letter-spacing="-0.02em">GarudaPost</text>
+  <text x="148" y="90" font-family="'Manrope', system-ui, -apple-system, sans-serif" font-size="54" font-weight="800" letter-spacing="-0.02em"><tspan fill="#0F2A44">Garuda</tspan><tspan fill="#E31E24">Post</tspan></text>
 </svg>
