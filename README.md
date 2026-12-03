@@ -72,6 +72,26 @@ npm run dev
 
 Frontend berjalan di `http://localhost:3000`. Nilai `NEXT_PUBLIC_API_BASE_URL` pada `.env.local` harus menunjuk ke backend, default-nya `http://127.0.0.1:8000/api`.
 
+## Cara Menjalankan dengan Docker
+
+Pastikan Docker Desktop atau Docker Engine dengan Docker Compose sudah berjalan. Dari root repository, jalankan:
+
+```bash
+docker compose up --build
+```
+
+Compose menjalankan MySQL 8.0, Laravel API, dan Next.js. API menunggu database siap, lalu menyiapkan `.env`, membuat APP_KEY jika belum ada, dan menjalankan migration.
+
+Buka `http://localhost:3000` untuk aplikasi dan `http://localhost:8000` untuk API. Konfigurasi database lokal di Compose menggunakan user `root` dan password `root`; jangan gunakan konfigurasi ini untuk production.
+
+Untuk menghentikan layanan, tekan `Ctrl+C`, lalu jalankan:
+
+```bash
+docker compose down
+```
+
+Perintah tersebut mempertahankan data MySQL di named volume.
+
 ## Endpoint API
 
 Semua endpoint menerima `Accept: application/json`.
