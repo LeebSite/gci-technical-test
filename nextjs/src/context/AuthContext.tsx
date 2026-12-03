@@ -10,6 +10,7 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import {
+  ApiClientError,
   apiGet,
   apiPost,
   setUnauthorizedListener,
@@ -64,8 +65,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const response = await apiGet<MeResponse>("/me");
       setUser(response.data);
       setStatus("authenticated");
-    } catch {
-      clearSession();
+    } catch (error) {
+      if (error instanceof ApiClientError && error.status === 401) {
+        clearSession();
+      } else {
+        setUser(null);
+        setStatus("unauthenticated");
+      }
     }
   }, [clearSession]);
 
@@ -100,9 +106,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setUser(response.data);
           setStatus("authenticated");
         }
-      } catch {
+      } catch (error) {
         if (isActive) {
-          clearSession();
+          if (error instanceof ApiClientError && error.status === 401) {
+            clearSession();
+          } else {
+            setUser(null);
+            setStatus("unauthenticated");
+          }
         }
       }
     }
