@@ -1,50 +1,67 @@
 # GarudaPost
 
-Aplikasi manajemen postingan untuk technical test posisi Programmer di PT Garuda Cyber Indonesia. Backend memakai Laravel REST API dan frontend memakai Next.js App Router.
+Aplikasi manajemen postingan untuk technical test Programmer di PT Garuda Cyber Indonesia. Backend menyediakan REST API dan frontend menyediakan antarmuka untuk membaca serta mengelola postingan.
 
 ## Teknologi
 
-- Laravel 12 dan Laravel Sanctum (Personal Access Token / Bearer)
-- MySQL
-- Next.js App Router, React, TypeScript
-- Tailwind CSS, DaisyUI, dan Heroicons
-- Font Manrope (teks utama) dan Sora (heading) via `next/font/google`
+- Laravel 12, Laravel Sanctum, dan PHP 8.2+
+- MySQL 8.0
+- Next.js 16 App Router, React, dan TypeScript
+- Tailwind CSS 4, DaisyUI 5, dan Heroicons 2
+- Manrope dan Sora melalui `next/font/google`
 
-## Fitur yang Sudah Dibuat
+## Fitur selesai sampai Fase 4
 
-- Registrasi, login, logout, dan cek profil user (`/api/me`).
-- Manajemen postingan: daftar post semua user, detail post, buat post baru, edit, dan hapus post.
-- Pembatasan akses di backend menggunakan `PostPolicy` sehingga user hanya bisa mengubah atau menghapus post miliknya sendiri.
-- Pagination server-side dari Laravel dengan pilihan 5 atau 10 post per halaman.
-- Frontend Next.js dengan AuthContext, penyimpanan token di `sessionStorage`, proteksi halaman dashboard, serta penanganan error 401, 403, 404, dan 422.
-- Tampilan editorial blog memakai tema DaisyUI kustom dengan warna putih, navy (`#0F2A44`), dan aksen merah Garuda Cyber (`#E31E24`), latar `#F8FAFC`, logo GarudaPost, serta tata letak featured post di atas grid dua kolom.
-- Peningkatan UX frontend: sapaan sesuai jam lokal di halaman `/posts`, pesan error login dan validasi berbahasa Indonesia dengan animasi shake ringan, ikon Heroicons, animasi fade-in pada kartu dan modal hapus, serta notifikasi toast setelah membuat, mengubah, atau menghapus post.
-- Halaman login dan register menggunakan `AuthShell` dengan panel brand navy bergradasi dan efek glow lembut di layar lebar, serta kartu form kontras beraksen merah dengan tombol tampilkan/sembunyikan password.
-- Beranda `/posts` difokuskan untuk membaca semua post (hanya tombol Detail), sedangkan pengelolaan Edit dan Delete dipisahkan ke halaman `/my-posts` yang menyaring post milik user yang sedang login.
+- Registrasi, login, logout, dan profil user melalui API.
+- Membaca semua postingan, melihat detail, membuat, mengubah, dan menghapus postingan.
+- User yang login dapat membaca post; hanya pemilik yang dapat mengubah atau menghapusnya.
+- Pagination server-side dengan ukuran halaman 5 atau 10 post.
+- Halaman Next.js untuk login, registrasi, daftar post, detail, dan pengelolaan post milik sendiri.
+- Token disimpan di `sessionStorage`; frontend menangani respons 401, 403, 404, dan 422.
+- Pengujian backend untuk alur autentikasi dan post tersedia melalui Laravel test suite.
 
-## Cara Menjalankan Backend
+## Struktur project
 
-Masuk ke folder `laravel`, lalu siapkan dependensi dan konfigurasi:
+- `laravel/` — Backend REST API, migration, dan pengujian.
+- `nextjs/` — Frontend Next.js.
+
+## Menjalankan MySQL
+
+Pastikan MySQL 8.0 sudah berjalan. Buat database utama dari root repository:
+
+```bash
+mysql -u root -e "CREATE DATABASE IF NOT EXISTS gci_technical_test;"
+```
+
+Konfigurasi `.env.example` memakai host `127.0.0.1`, port `3306`, user `root`, dan password kosong. Sesuaikan `.env` jika konfigurasi MySQL lokal berbeda.
+
+## Menjalankan Laravel
+
+Dari root repository, siapkan backend:
 
 ```bash
 cd laravel
 composer install
 copy .env.example .env
 php artisan key:generate
+php artisan migrate
 ```
 
-Pastikan MySQL sudah jalan, lalu buat database utama dan jalankan migration:
+Seed data contoh bersifat opsional:
 
 ```bash
-mysql -u root -e "CREATE DATABASE IF NOT EXISTS gci_technical_test;"
-php artisan migrate
 php artisan db:seed --class=PostSeeder
+```
+
+Jalankan server Laravel:
+
+```bash
 php artisan serve
 ```
 
-## Cara Menjalankan Frontend
+## Menjalankan Next.js
 
-Masuk ke folder `nextjs`, lalu pasang dependensi dan jalankan development server:
+Buka terminal baru dari root repository:
 
 ```bash
 cd nextjs
@@ -53,32 +70,41 @@ copy .env.example .env.local
 npm run dev
 ```
 
-Buka `http://localhost:3000` di browser. Pastikan backend Laravel berjalan di `http://127.0.0.1:8000` sesuai nilai `NEXT_PUBLIC_API_BASE_URL` di `.env.local`.
+Frontend berjalan di `http://localhost:3000`. Nilai `NEXT_PUBLIC_API_BASE_URL` pada `.env.local` harus menunjuk ke backend, default-nya `http://127.0.0.1:8000/api`.
 
-## Daftar Endpoint API
+## Endpoint API
 
-Semua endpoint di bawah ini memakai `Accept: application/json`. Endpoint selain `/register` dan `/login` wajib memakai header `Authorization: Bearer <token>`.
+Semua endpoint menerima `Accept: application/json`.
 
-- `POST /api/register` - Daftar user baru
-- `POST /api/login` - Login untuk mendapatkan Bearer token
-- `POST /api/logout` - Logout dengan mencabut token aktif (wajib Bearer token)
-- `GET /api/me` - Ambil profil user yang sedang login (wajib Bearer token)
-- `GET /api/posts` - Ambil daftar postingan dengan pagination server-side (`page`, `per_page` 5 atau 10, wajib Bearer token)
-- `GET /api/posts/{id}` - Ambil detail satu postingan (wajib Bearer token)
-- `POST /api/posts` - Buat postingan baru (wajib Bearer token)
-- `PUT /api/posts/{id}` - Edit postingan milik sendiri (wajib Bearer token)
-- `DELETE /api/posts/{id}` - Hapus postingan milik sendiri (wajib Bearer token)
+- `POST /api/register` — Registrasi; tidak membutuhkan token.
+- `POST /api/login` — Login; tidak membutuhkan token.
+- `POST /api/logout` — Logout; membutuhkan Bearer Token.
+- `GET /api/me` — Profil user; membutuhkan Bearer Token.
+- `GET /api/posts` — Daftar post; membutuhkan Bearer Token.
+- `GET /api/posts/{id}` — Detail post; membutuhkan Bearer Token.
+- `POST /api/posts` — Membuat post; membutuhkan Bearer Token.
+- `PUT /api/posts/{id}` — Mengubah post; membutuhkan Bearer Token.
+- `DELETE /api/posts/{id}` — Menghapus post; membutuhkan Bearer Token.
 
-## Menjalankan Test
+## Authorization
 
-Untuk backend Laravel, buat database testing terisolasi lebih dulu lalu jalankan test:
+Untuk endpoint yang membutuhkan token, kirim header `Authorization: Bearer <token>`. Endpoint register dan login tidak membutuhkan header tersebut.
+
+## Database dan migration
+
+Migration Laravel membuat tabel user, token Sanctum, post, dan tabel bawaan aplikasi. Tabel post memiliki foreign key ke user; post terkait akan terhapus saat user dihapus. Jalankan `php artisan migrate:status` dari folder `laravel` untuk melihat status migration.
+
+## Pengujian
+
+Konfigurasi test saat ini menggunakan MySQL di `127.0.0.1:3306`, user `root` tanpa password, dan database `gci_technical_test_testing`. Buat database testing sebelum menjalankan Laravel test:
 
 ```bash
 mysql -u root -e "CREATE DATABASE IF NOT EXISTS gci_technical_test_testing;"
+cd laravel
 php artisan test
 ```
 
-Untuk pemeriksaan frontend Next.js:
+Jalankan pemeriksaan frontend dari root repository:
 
 ```bash
 cd nextjs
@@ -86,10 +112,9 @@ npm run lint
 npm run build
 ```
 
-## Keputusan Teknis
+## Keputusan teknis
 
-- **Laravel Sanctum (Bearer Token)**: Dipilih karena ringan, resmi dari Laravel, dan cocok untuk API yang terpisah dari frontend Next.js tanpa ketergantungan cookie domain atau CSRF, sekaligus tetap bisa mencabut token per sesi di database.
-- **Logout hanya mencabut token aktif**: Memanggil `currentAccessToken()->delete()` agar sesi login di perangkat lain milik user yang sama tetap berjalan.
-- **Token disimpan di `sessionStorage`**: Dipilih agar sesi terisolasi per tab browser dan tidak tersimpan permanen lintas sesi seperti `localStorage`.
-- **Pagination server-side**: Query hanya mengambil data sesuai halaman dan ukuran halaman (`5` atau `10`) di database supaya beban memori dan ukuran respons tetap ringan saat data bertambah.
-- **Authorization di backend**: Pemeriksaan kepemilikan dijalankan melalui `PostPolicy` di server karena permintaan HTTP dari client bisa dimanipulasi; tampilan frontend hanya menyesuaikan tombol berdasarkan `is_owner`.
+- **Laravel Sanctum:** Personal Access Token sesuai untuk autentikasi REST API antara frontend dan backend.
+- **Pagination server-side:** Laravel meminta data sesuai halaman dari database, bukan mengambil semua post sekaligus.
+- **Laravel Policy:** Backend memeriksa hak akses karena pemeriksaan frontend dapat dilewati; hanya pemilik yang boleh mengubah atau menghapus post.
+- **Logout:** Hanya token aktif yang dicabut agar sesi user di perangkat lain tetap berlaku.
