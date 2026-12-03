@@ -1,9 +1,13 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Post;
+use App\Models\User;
+use Illuminate\Database\Seeder;
 
 class PostSeeder extends Seeder
 {
-    // Real Indonesian posts, not Faker Latin, so the seeded list
-    // reads like a real blog and can be used to test pagination
-    // and ownership (5 posts by the first user, 4 by the second).
     public function run(): void
     {
         $primaryUser = User::firstOrCreate(
@@ -11,6 +15,7 @@ class PostSeeder extends Seeder
             [
                 'name' => 'Muhammad Ghalib Pradipa',
                 'password' => 'password123',
+            ]
         );
 
         $secondaryUser = User::firstOrCreate(
