@@ -33,6 +33,8 @@ class PostController extends Controller
      */
     public function show(Post $post): PostResource
     {
+        Gate::authorize('view', $post);
+
         return new PostResource($post->load('user'));
     }
 

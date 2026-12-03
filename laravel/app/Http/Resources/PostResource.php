@@ -19,8 +19,8 @@ class PostResource extends JsonResource
             'title' => $this->title,
             'content' => $this->content,
             'author' => [
-                'id' => $this->user->id,
-                'name' => $this->user->name,
+                'id' => $this->user?->id,
+                'name' => $this->user?->name,
             ],
             'is_owner' => $request->user()?->id === $this->user_id,
             'created_at' => $this->created_at,

@@ -67,7 +67,7 @@ class AuthController extends Controller
     public function logout(Request $request): JsonResponse
     {
         // Only revoke the active token so other logged-in sessions remain valid.
-        $request->user()->currentAccessToken()->delete();
+        $request->user()?->currentAccessToken()?->delete();
 
         return response()->json([
             'message' => 'Logout successful',
