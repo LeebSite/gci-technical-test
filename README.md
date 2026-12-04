@@ -10,7 +10,7 @@ Aplikasi manajemen postingan untuk technical test Programmer di PT Garuda Cyber 
 - Tailwind CSS 4, DaisyUI 5, dan Heroicons 2
 - Manrope dan Sora melalui `next/font/google`
 
-## Fitur selesai sampai Fase 4
+## Fitur
 
 - Registrasi, login, logout, dan profil user melalui API.
 - Membaca semua postingan, melihat detail, membuat, mengubah, dan menghapus postingan.
@@ -44,14 +44,16 @@ cd laravel
 composer install
 copy .env.example .env
 php artisan key:generate
-php artisan migrate
+php artisan migrate --seed
 ```
 
-Seed data contoh bersifat opsional:
+Jika migration sudah dijalankan sebelumnya dan data demo belum ada, jalankan:
 
 ```bash
-php artisan db:seed --class=PostSeeder
+php artisan db:seed
 ```
+
+Login demo: `ghalib@garudapost.com` / `password123` atau `author@garudapost.com` / `password123`. Seeder menambahkan 9 postingan.
 
 Jalankan server Laravel:
 
@@ -82,7 +84,13 @@ docker compose up --build
 
 Compose menjalankan MySQL 8.0, Laravel API, dan Next.js. API menunggu database siap, lalu menyiapkan `.env`, membuat APP_KEY jika belum ada, dan menjalankan migration.
 
-Buka `http://localhost:3000` untuk aplikasi dan `http://localhost:8000` untuk API. Konfigurasi database lokal di Compose menggunakan user `root` dan password `root`; jangan gunakan konfigurasi ini untuk production.
+Buat akun demo dan postingan setelah container berjalan:
+
+```bash
+docker compose exec api php artisan db:seed --force
+```
+
+Login demo: `ghalib@garudapost.com` / `password123` atau `author@garudapost.com` / `password123`; tersedia 9 postingan. Buka `http://localhost:3000` untuk aplikasi dan `http://localhost:8000` untuk API. Database Compose memakai user `root`, password `root`, dan port host `3307` (port container `3306`); jangan gunakan konfigurasi ini untuk production.
 
 Untuk menghentikan layanan, tekan `Ctrl+C`, lalu jalankan:
 
